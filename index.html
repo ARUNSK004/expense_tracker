@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#6200ea" />
+  <meta name="theme-color" content="#5b3df5" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-maskable-512.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Expenses" />
   <meta name="description" content="Manage your expenses with a simple, personal expense tracker." />
   <title>Expense Tracker</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19V5M4 19h17'/%3E%3Cpath d='m7 15 4-4 3 2 6-7'/%3E%3Cpath d='M16 6h4v4'/%3E%3C/svg%3E">
@@ -3108,5 +3113,6 @@ button[data-busy]::after{content:"";display:inline-block;width:13px;height:13px;
 }
 @media(max-width:650px){.confirm-modal{align-items:center;padding:16px}.confirm-modal .app-modal-panel,.confirm-modal .app-modal-panel.compact{border-radius:18px}}
 </style>
+<script>if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
