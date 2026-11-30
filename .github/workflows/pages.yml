@@ -1,9 +1,7 @@
-
-name: Deploy Expense Tracker to GitHub Pages
-
+name: Deploy to GitHub Pages
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,25 +14,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+    build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Inject Apps Script URL
         env:
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
         run: |
-          test -n "$APPS_SCRIPT_URL" || {
-            echo "APPS_SCRIPT_URL secret is missing"
-            exit 1
-          }
-
+          test -n "$APPS_SCRIPT_URL" || { echo "APPS_SCRIPT_URL secret is missing"; exit 1; }
           python3 - <<'PY'
           import os
           from pathlib import Path
@@ -45,29 +33,22 @@ jobs:
           url = os.environ["APPS_SCRIPT_URL"]
 
           if html.count(placeholder) != 1:
-              raise SystemExit(
-                  "Expected exactly one URL placeholder"
-              )
-
-          if not url.startswith(
-              "https://script.google.com/macros/s/"
-          ) or not url.endswith("/exec"):
+              raise SystemExit("Expected exactly one URL placeholder")
+          if not url.startswith("https://script.google.com/macros/s/") or not url.endswith("/exec"):
               raise SystemExit("Invalid Apps Script URL")
 
-          file.write_text(
-              html.replace(placeholder, url),
-              encoding="utf-8"
-          )
+          file.write_text(html.replace(placeholder, url), encoding="utf-8")
           PY
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: .
-
-      - name: Deploy site
-        id: deployment
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
         uses: actions/deploy-pages@v4
